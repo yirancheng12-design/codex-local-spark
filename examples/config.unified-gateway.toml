@@ -1,0 +1,56 @@
+# ============================================================================
+# Route C — Codex Unified Model Gateway (`127.0.0.1:17443`)
+# ============================================================================
+# Enables SAME-WINDOW switching between OpenAI Cloud models (e.g. GPT-5.x /
+# Codex cloud models) and your self-hosted RTX Spark Qwen model inside Codex
+# Desktop & CLI!
+#
+# Installed automatically via:
+#   pwsh -NoProfile -File .\gateway\install-gateway.ps1 -RegisterTask -MergeConfig
+#
+# Prerequisite environment variable (set automatically by `install-gateway.ps1`
+# to match the per-user DPAPI `local-token.dpapi`):
+#   CODEX_LOCAL_GATEWAY_KEY = "<64-hex-char loopback token>"
+
+model = "qwen"
+model_provider = "codex_combined"
+model_reasoning_effort = "medium"
+
+# >>> QWEN-SPARK GATEWAY BEGIN >>>
+# 1) Unified Cloud + Local Picker (Recommended for Codex Desktop signed in with ChatGPT)
+[model_providers.codex_combined]
+name = "OpenAI + RTX_HOST"
+base_url = "https://localhost:17443/backend-api/codex"
+model_catalog_url = "https://localhost:17443/backend-api/codex/models"
+wire_api = "responses"
+requires_openai_auth = true
+supports_websockets = false
+[model_providers.codex_combined.env_http_headers]
+X-Local-Gateway-Key = "CODEX_LOCAL_GATEWAY_KEY"
+
+# 2) Hybrid RTX-first route (merges cloud catalog when authenticated, routes `qwen` locally)
+[model_providers.rtx_qwen]
+name = "RTX_HOST · Qwen + Codex"
+base_url = "https://localhost:17443/rtx-qwen/v1"
+model_catalog_url = "https://localhost:17443/rtx-qwen/v1/models"
+wire_api = "responses"
+requires_openai_auth = true
+supports_websockets = false
+[model_providers.rtx_qwen.env_http_headers]
+X-Local-Gateway-Key = "CODEX_LOCAL_GATEWAY_KEY"
+
+# 3) Pure Offline / Air-gapped Local Route (zero ChatGPT login required)
+[model_providers.rtx_qwen_local]
+name = "RTX_HOST · Qwen (Local Only)"
+base_url = "https://localhost:17443/rtx-qwen/local/v1"
+model_catalog_url = "https://localhost:17443/rtx-qwen/local/v1/models"
+wire_api = "responses"
+env_key = "CODEX_LOCAL_GATEWAY_KEY"
+requires_openai_auth = false
+supports_websockets = false
+[model_providers.rtx_qwen_local.env_http_headers]
+X-Local-Gateway-Key = "CODEX_LOCAL_GATEWAY_KEY"
+# <<< QWEN-SPARK GATEWAY END <<<
+
+[windows]
+sandbox = "elevated"

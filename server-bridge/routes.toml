@@ -1,0 +1,57 @@
+schema_version = 1
+
+# 所有模型流量先经过 qwen-gate:8201（主人道），再由它转给 vllm:8100。
+# 直接回滚办法：把 base_url 改回 http://vllm:8100/v1 并重启 switchyard。
+[llm_clients.vllm]
+format = "openai_chat"
+base_url = "http://qwen-gate:8201/v1"
+max_retries = 1
+
+[targets.qwen]
+id = "qwen"
+llm_client = "vllm"
+
+[routes.qwen]
+id = "qwen"
+type = "passthrough"
+target = "qwen"
+
+# ---------------------------------------------------------------------------
+# 访客专用道（2026-12-01）：访客跑 Codex 时模型名用 "qwen-guest"，switchyard 按
+# model 名选路由，把这条流量送到 qwen-gate 的 Codex 访客专用道 :8202，
+# 由闸门强制按访客限流（并发额度与网页访客共用，绝不占主人 GPU 名额）。
+# 为什么不用请求头分流：switchyard 不转发自定义请求头（实测 X-Qwen-Gate-Token
+# 到达闸门时已丢失），只有 model 名能可靠地穿过它。
+# 回滚：删掉本节三段，然后 docker restart qwen-flashnext-switchyard-1
+# ---------------------------------------------------------------------------
+[llm_clients.vllm_codex_guest]
+format = "openai_chat"
+base_url = "http://qwen-gate:8202/v1"
+max_retries = 1
+
+[targets.qwen_guest]
+id = "qwen"
+llm_client = "vllm_codex_guest"
+
+[routes.qwen_guest]
+id = "qwen_guest"
+type = "passthrough"
+target = "qwen_guest"
+
+# ---------------------------------------------------------------------------
+# 访客道别名路由（2026-12-02 修复）：switchyard 是按 routes.*.id 精确匹配请求里的
+# model 名的，上面那条写成了 qwen_guest（下划线），而 Codex/接入包发的模型名是
+# qwen-guest（连字符），实测 404 {"error":"No route registered for model qwen-guest"}。
+# 这里补一条连字符别名，指向同一个 qwen-gate:8202 访客专用道；下划线那条保留，
+# 老配置继续可用。nginx 的 /codex/v1/models 与 /codex/catalog 是静态返回，只列 qwen，
+# 所以这条别名不会出现在用户可见的模型清单里。
+# 回滚：删掉下面三段 + docker restart qwen-flashnext-switchyard-1
+# ---------------------------------------------------------------------------
+[targets.qwen_guest_hyphen]
+id = "qwen"
+llm_client = "vllm_codex_guest"
+
+[routes.qwen_guest_hyphen]
+id = "qwen-guest"
+type = "passthrough"
+target = "qwen_guest_hyphen"

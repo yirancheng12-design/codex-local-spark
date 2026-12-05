@@ -1,0 +1,50 @@
+# ============================================================================
+# Route A — Lightweight Direct Local Responses Provider (Ollama / vLLM / SGLang)
+# ============================================================================
+# Copy the sections you need into `~/.codex/config.toml` (`%USERPROFILE%\.codex\config.toml`).
+#
+# IMPORTANT RULES FOR CODEX 0.171+:
+# 1. Root keys (`model`, `model_provider`, `model_reasoning_effort`) MUST appear
+#    at the very top of `config.toml` BEFORE any `[table]` header, and MUST NOT
+#    be duplicated!
+# 2. On Windows, `[windows] sandbox = "elevated"` is mandatory if you want the
+#    local model to execute shell commands (`blocked by policy` without it).
+# 3. Never put `[profiles.<name>]` inside `config.toml` on Codex 0.171+; create
+#    standalone `~/.codex/<name>.config.toml` overlay files instead.
+
+# --- Root defaults (must precede all [tables]) ---
+model = "gemma4:26b"
+model_provider = "ollama-local"
+model_reasoning_effort = "medium"
+
+# --- Option A1: Local Ollama (native /v1/responses in Ollama 0.7+) ---
+# Tested with local quantized models such as `gemma4:26b` (Gemma 4 26B) and
+# `qwen3.8:27b-128k` (Qwen3.8 27B 128K).
+[model_providers.ollama-local]
+name = "Ollama Local (Direct Responses)"
+base_url = "http://127.0.0.1:11434/v1"
+wire_api = "responses"
+requires_openai_auth = false
+supports_websockets = false
+request_max_retries = 2
+stream_max_retries = 2
+stream_idle_timeout_ms = 120000
+
+# --- Option A2: Local / LAN vLLM or SGLang with Responses API enabled ---
+# Start vLLM with `--enable-auto-tool-choice --tool-call-parser=qwen3_xml`.
+# If your vLLM version only speaks `/v1/chat/completions`, put Switchyard in
+# front of it (see `server-bridge/README.md` or Route B).
+[model_providers.vllm-local]
+name = "vLLM Local (Direct Responses)"
+base_url = "http://127.0.0.1:8000/v1"
+wire_api = "responses"
+env_key = "LOCAL_VLLM_API_KEY"
+requires_openai_auth = false
+supports_websockets = false
+request_max_retries = 3
+stream_max_retries = 3
+stream_idle_timeout_ms = 180000
+
+# --- Mandatory on Windows for local shell / tool execution ---
+[windows]
+sandbox = "elevated"

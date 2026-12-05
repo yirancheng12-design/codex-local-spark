@@ -1,0 +1,37 @@
+# ============================================================================
+# Route B — Remote RTX Spark Server + Owner / Guest Dual-Lane Profiles
+# ============================================================================
+# This configuration is generated automatically by `scripts/install.ps1` or
+# `scripts/install.sh` (using `Set-QwenCodexDefault` so root keys are updated
+# atomically in place without duplicates).
+#
+# Companion standalone profile overlay files (Codex 0.171+ requirement):
+#   1) `~/.codex/qwen-spark.config.toml`       -> `model = "qwen"`       (Owner lane: 8 slots)
+#   2) `~/.codex/qwen-spark-guest.config.toml` -> `model = "qwen-guest"` (Guest lane: 2 slots, 4096-8192 max tokens)
+
+# >>> QWEN-SPARK KIT DEFAULT >>>
+model = "qwen"
+model_provider = "qwen-spark"
+model_reasoning_effort = "medium"
+# <<< QWEN-SPARK KIT DEFAULT <<<
+
+# >>> QWEN-SPARK KIT BEGIN >>>
+[model_providers.qwen-spark]
+name = "Qwen Spark · RTX Spark Local Model"
+base_url = "https://192.168.1.100/codex/v1"
+# Must point to Codex catalog schema (`/codex/catalog`), NOT `/codex/v1/models`!
+model_catalog_url = "https://192.168.1.100/codex/catalog"
+wire_api = "responses"
+env_key = "QWEN_SPARK_API_KEY"
+requires_openai_auth = false
+supports_websockets = false
+request_max_retries = 3
+stream_max_retries = 3
+stream_idle_timeout_ms = 120000
+# <<< QWEN-SPARK KIT END <<<
+
+[windows]
+sandbox = "elevated"
+
+[projects.'C:\Projects\my-workspace']
+trust_level = "trusted"

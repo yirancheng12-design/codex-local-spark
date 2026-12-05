@@ -1,0 +1,6 @@
+{
+  "name": "codex-local-spark",
+  "displayName": "Codex Local Spark",
+  "version": "1.0.0",
+  "description": "Engineering toolkit and agent skill for connecting self-hosted LLMs (RTX Spark Qwen, vLLM, SGLang, Ollama) to OpenAI Codex Desktop & CLI via direct Responses providers, dual-lane remote profiles, or a unified local+cloud gateway."
+}

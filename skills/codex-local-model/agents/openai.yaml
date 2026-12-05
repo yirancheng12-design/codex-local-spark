@@ -1,0 +1,4 @@
+interface:
+  display_name: "Codex Local Model"
+  short_description: "Connect Ollama, vLLM, SGLang, or RTX Spark models to Codex Desktop & CLI"
+  default_prompt: "Use $codex-local-model to configure, switch, or diagnose a local or self-hosted LLM provider in OpenAI Codex."

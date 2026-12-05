@@ -1,0 +1,33 @@
+# Local runtime config & user secrets (NEVER commit)
+kit.env
+secrets/*.txt
+secrets/*.crt
+secrets/*.pem
+secrets/*.key
+!secrets/README.md
+
+# Generated certificates, DPAPI blobs, and compiled supervisor binaries
+*.key
+*.crt
+*.pem
+*.cer
+*.pfx
+*.p12
+*.dpapi
+*.exe
+*.dll
+*.pyc
+__pycache__/
+
+# Verification outputs and local logs
+verify/
+*.log
+*.log.previous
+*.tmp
+*.bak-*
+*.before-switch
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+node_modules/

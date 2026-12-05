@@ -1,0 +1,11 @@
+@echo off
+chcp 65001 >nul
+title Codex Local Spark - Switch to Guest Lane
+cd /d "%~dp0"
+where pwsh >nul 2>nul
+if %ERRORLEVEL%==0 (
+  pwsh -NoProfile -ExecutionPolicy Bypass -File "%~dp0tools\switch-model.ps1" -Action guest %*
+) else (
+  powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0tools\switch-model.ps1" -Action guest %*
+)
+pause
